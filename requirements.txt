@@ -1,0 +1,16 @@
+Django==4.2
+djangorestframework
+django-cors-headers
+python-decouple
+pymongo
+djongo
+pillow
+gunicorn
+whitenoise
+psycopg2-binary
+requests
+djangorestframework-simplejwt
+PyJWT
+cryptography
+django-filter
+django-extensions
