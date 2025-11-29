@@ -1,0 +1,440 @@
+{% extends "seller/base.html" %}
+
+{% block title %}My Listings - AutoTrade{% endblock %}
+
+{% block extra_css %}
+<style>
+    .listings-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+    
+    .add-listing-btn {
+        background: var(--primary-blue);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .add-listing-btn:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(65, 105, 225, 0.3);
+    }
+    
+    .listings-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+    
+    .listing-card {
+        background: var(--card-bg);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        border: 1px solid var(--border-color);
+    }
+    
+    .listing-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+    }
+    
+    .listing-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background: #f0f0f0;
+    }
+    
+    .listing-info {
+        padding: 16px;
+    }
+    
+    .listing-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+    }
+    
+    .listing-price {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary-blue);
+        margin-bottom: 10px;
+    }
+    
+    .listing-details {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-bottom: 12px;
+    }
+    
+    .listing-actions {
+        display: flex;
+        gap: 8px;
+    }
+    
+    .listing-actions a, .listing-actions button {
+        flex: 1;
+        padding: 8px 12px;
+        border: none;
+        border-radius: 5px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.3s;
+    }
+    
+    .btn-edit {
+        background: var(--primary-blue);
+        color: white;
+    }
+    
+    .btn-edit:hover {
+        background: var(--primary-hover);
+    }
+    
+    .btn-delete {
+        background: #ff6b6b;
+        color: white;
+    }
+    
+    .btn-delete:hover {
+        background: #ee5a52;
+    }
+    
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .modal-content {
+        background: var(--card-bg);
+        padding: 30px;
+        border-radius: 10px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: slideUp 0.3s;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    
+    @keyframes slideUp {
+        from { transform: translateY(50px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 15px;
+    }
+    
+    .modal-header h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+    
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--text-secondary);
+        transition: all 0.3s;
+    }
+    
+    .close-btn:hover {
+        color: var(--text-primary);
+        transform: scale(1.2);
+    }
+    
+    .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+    
+    .form-full {
+        grid-column: 1 / -1;
+    }
+    
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+        border-top: 1px solid var(--border-color);
+        padding-top: 20px;
+    }
+    
+    .modal-actions button {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+    }
+    
+    .btn-submit {
+        background: var(--primary-blue);
+        color: white;
+    }
+    
+    .btn-submit:hover {
+        background: var(--primary-hover);
+    }
+    
+    .btn-cancel {
+        background: #f0f0f0;
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+    }
+    
+    .btn-cancel:hover {
+        background: #e8e8e8;
+    }
+</style>
+{% endblock %}
+
+{% block page_header %}
+    <h1><i class="fas fa-list"></i> My Listings</h1>
+    <p>View and manage all your car listings</p>
+{% endblock %}
+
+{% block content %}
+    <div class="listings-header">
+        <h2 style="font-size: 1.2rem; font-weight: 600;">All Listings</h2>
+        <button class="add-listing-btn" onclick="openAddListingModal()">
+            <i class="fas fa-plus"></i> Add New Listing
+        </button>
+    </div>
+
+    {% if my_cars %}
+        <div class="listings-grid">
+            {% for car in my_cars %}
+                <div class="listing-card">
+                    {% if car.image %}
+                        <img src="{{ car.image.url }}" alt="{{ car.brand }} {{ car.model }}" class="listing-image">
+                    {% else %}
+                        <div class="listing-image" style="background: #e0e0e0; display: flex; align-items: center; justify-content: center; color: #999;">
+                            <i class="fas fa-image" style="font-size: 2rem;"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="listing-info">
+                        <div class="listing-title">{{ car.year }} {{ car.brand }} {{ car.model }}</div>
+                        <div class="listing-price">₹{{ car.price|floatformat:0 }}</div>
+                        <div class="listing-details">
+                            <div><i class="fas fa-tachometer-alt"></i> {{ car.mileage }} km</div>
+                            <div><i class="fas fa-cogs"></i> {{ car.transmission }}</div>
+                            <div><i class="fas fa-location-dot"></i> {{ car.location }}</div>
+                        </div>
+                        <div class="listing-actions">
+                            <a href="/seller/edit-car/{{ car.id }}/" class="btn-edit">Edit</a>
+                            <button onclick="confirmDelete({{ car.id }}, '{{ car.brand }} {{ car.model }}')" class="btn-delete">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Add Listing Modal -->
+    <div id="addListingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus-circle"></i> Add Car Listing</h2>
+                <button class="close-btn" onclick="closeAddListingModal()">&times;</button>
+            </div>
+            
+            <form method="POST" action="/seller/add-car/" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- Car Image -->
+                <div class="form-group">
+                    <label><i class="fas fa-image"></i> Car Image</label>
+                    <input type="file" name="image" accept="image/*" required>
+                    <small style="color: #999;">JPG, PNG (Max 5MB)</small>
+                </div>
+                
+                <!-- Basic Info -->
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Brand *</label>
+                        <input type="text" name="brand" placeholder="e.g., BMW, Mercedes" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Model *</label>
+                        <input type="text" name="model" placeholder="e.g., M5, C-Class" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Year *</label>
+                        <input type="number" name="year" placeholder="e.g., 2022" min="1900" max="2025" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Color *</label>
+                        <input type="text" name="color" placeholder="e.g., Black, Silver" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price (₹) *</label>
+                        <input type="number" name="price" placeholder="e.g., 500000" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mileage (km) *</label>
+                        <input type="number" name="mileage" placeholder="e.g., 50000" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Transmission *</label>
+                        <select name="transmission" required>
+                            <option value="automatic">Automatic</option>
+                            <option value="manual">Manual</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Fuel Type *</label>
+                        <select name="fuel_type" required>
+                            <option value="petrol">Petrol</option>
+                            <option value="diesel">Diesel</option>
+                            <option value="hybrid">Hybrid</option>
+                            <option value="electric">Electric</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Condition *</label>
+                        <select name="condition" required>
+                            <option value="used">Used</option>
+                            <option value="certified">Certified Pre-Owned</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Location *</label>
+                        <input type="text" name="location" placeholder="e.g., Mumbai, Delhi" required>
+                    </div>
+                </div>
+                
+                <!-- Description -->
+                <div class="form-group form-full">
+                    <label>Description *</label>
+                    <textarea name="description" placeholder="Describe your car..." rows="4" required></textarea>
+                </div>
+                
+                <!-- Actions -->
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeAddListingModal()">Cancel</button>
+                    <button type="submit" class="btn-submit"><i class="fas fa-check"></i> Add Listing</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Modal Functions
+function openAddListingModal() {
+    document.getElementById('addListingModal').classList.add('show');
+}
+
+function closeAddListingModal() {
+    document.getElementById('addListingModal').classList.remove('show');
+}
+
+// Close modal when clicking outside
+document.addEventListener('click', function(event) {
+    const modal = document.getElementById('addListingModal');
+    if (event.target === modal) {
+        closeAddListingModal();
+    }
+});
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeAddListingModal();
+    }
+});
+
+function confirmDelete(carId, carName) {
+    if (confirm(`Are you sure you want to delete ${carName}?`)) {
+        window.location.href = `/seller/delete-car/${carId}/`;
+    }
+}
+</script>
+{% endblock %}

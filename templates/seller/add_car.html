@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Car Listing - AutoTrade</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #4169E1;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        
+        html, body {
+            height: 100%;
+        }
+        
+        body {
+            background: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin-left: 250px;
+            transition: margin-left 0.3s;
+        }
+        
+        /* Sidebar Navigation */
+        .navbar-vertical {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            border: none;
+            flex-direction: column;
+            padding: 20px 0;
+            z-index: 1000;
+            display: flex;
+        }
+        
+        .navbar-vertical .navbar-brand {
+            margin-left: 20px;
+            margin-bottom: 30px;
+            display: block;
+            color: var(--primary-blue) !important;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .navbar-vertical .navbar-collapse {
+            flex-direction: column;
+            flex: 1;
+        }
+        
+        .navbar-vertical .navbar-nav {
+            flex-direction: column;
+            padding: 0 10px;
+            width: 100%;
+        }
+        
+        .navbar-vertical .nav-item {
+            margin-bottom: 10px;
+        }
+        
+        .navbar-vertical .nav-link {
+            color: #333 !important;
+            font-weight: 500;
+            padding: 12px 15px !important;
+            border-radius: 6px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .navbar-vertical .nav-link:hover {
+            background: #f0f0f0;
+            color: var(--primary-blue) !important;
+        }
+        
+        .navbar-vertical .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        .page-header h1 {
+            margin-bottom: 5px;
+            font-size: 2rem;
+        }
+        
+        .page-header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+        }
+        
+        .form-section h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 10px;
+        }
+        
+        .form-section h3 i {
+            margin-right: 10px;
+            color: var(--primary-blue);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.95rem;
+        }
+        
+        .form-control, .form-select {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 0.2rem rgba(65, 105, 225, 0.25);
+        }
+        
+        .image-upload-area {
+            border: 2px dashed var(--primary-blue);
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        
+        .image-upload-area:hover {
+            background: #e8f0ff;
+            border-color: #2e4fc5;
+        }
+        
+        .image-upload-area i {
+            font-size: 3rem;
+            color: var(--primary-blue);
+            margin-bottom: 10px;
+        }
+        
+        .image-upload-area p {
+            margin: 10px 0 0 0;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .image-upload-area small {
+            color: #999;
+            display: block;
+            margin-top: 5px;
+        }
+        
+        .image-preview {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            height: auto;
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .error-message i {
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .error-message ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .error-message li {
+            margin-bottom: 5px;
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn-submit {
+            background: var(--primary-blue);
+            color: white;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-submit:hover {
+            background: #2e4fc5;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(65, 105, 225, 0.3);
+        }
+        
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-cancel:hover {
+            background: #5a6268;
+            color: white;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                margin-left: 0;
+            }
+            
+            .navbar-vertical {
+                width: 100%;
+                height: auto;
+                position: relative;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            }
+            
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-vertical">
+        <a class="navbar-brand" href="/">
+            <span><i class="fas fa-car"></i> AutoTrade</span>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </a>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="/seller/dashboard/">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/seller/my-listings/">
+                        <i class="fas fa-list"></i> My Listings
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/logout/">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container-lg">
+            <h1><i class="fas fa-plus-circle"></i> Add Car Listing</h1>
+            <p>Fill in the details below to list your car for sale</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container-lg">
+        <!-- Error Messages -->
+        {% if errors %}
+            <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                <div>
+                    <strong>Please fix the following errors:</strong>
+                    <ul style="margin-top: 10px; margin-bottom: 0;">
+                        {% for error in errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Add Car Form -->
+        <form method="POST" enctype="multipart/form-data" class="form-card">
+            {% csrf_token %}
+
+            <!-- Car Image Section -->
+            <div class="form-section">
+                <h3><i class="fas fa-image"></i> Car Image</h3>
+                
+                <div class="form-group">
+                    <label for="image" class="image-upload-area" id="imageLabel">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload car image</p>
+                        <small>JPG, PNG (Max 5MB)</small>
+                    </label>
+                    <input type="file" id="image" name="image" accept="image/*" style="display: none;">
+                </div>
+
+                <div id="imagePreview" class="image-preview" style="display: none;">
+                    <img id="previewImg" src="" alt="Preview">
+                </div>
+            </div>
+
+            <!-- Basic Information Section -->
+            <div class="form-section">
+                <h3><i class="fas fa-info-circle"></i> Basic Information</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="brand" class="form-label">Brand <span style="color: red;">*</span></label>
+                        <input type="text" class="form-control" id="brand" name="brand" placeholder="e.g., BMW, Mercedes, Toyota" value="{{ brand }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model" class="form-label">Model <span style="color: red;">*</span></label>
+                        <input type="text" class="form-control" id="model" name="model" placeholder="e.g., M5, C-Class, Camry" value="{{ model }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="year" class="form-label">Year <span style="color: red;">*</span></label>
+                        <input type="number" class="form-control" id="year" name="year" placeholder="e.g., 2022" min="1900" max="2025" value="{{ year }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="color" class="form-label">Color <span style="color: red;">*</span></label>
+                        <input type="text" class="form-control" id="color" name="color" placeholder="e.g., Black, Silver, Red" value="{{ color }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Car Specifications Section -->
+            <div class="form-section">
+                <h3><i class="fas fa-cog"></i> Specifications</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="condition" class="form-label">Condition <span style="color: red;">*</span></label>
+                        <select class="form-select" id="condition" name="condition" required>
+                            <option value="">-- Select Condition --</option>
+                            <option value="used" {% if condition == 'used' %}selected{% endif %}>Used</option>
+                            <option value="new" {% if condition == 'new' %}selected{% endif %}>New</option>
+                            <option value="certified" {% if condition == 'certified' %}selected{% endif %}>Certified Pre-Owned</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mileage" class="form-label">Mileage (km) <span style="color: red;">*</span></label>
+                        <input type="number" class="form-control" id="mileage" name="mileage" placeholder="e.g., 50000" min="0" value="{{ mileage }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transmission" class="form-label">Transmission <span style="color: red;">*</span></label>
+                        <select class="form-select" id="transmission" name="transmission" required>
+                            <option value="">-- Select Transmission --</option>
+                            <option value="automatic" {% if transmission == 'automatic' %}selected{% endif %}>Automatic</option>
+                            <option value="manual" {% if transmission == 'manual' %}selected{% endif %}>Manual</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fuel_type" class="form-label">Fuel Type <span style="color: red;">*</span></label>
+                        <select class="form-select" id="fuel_type" name="fuel_type" required>
+                            <option value="">-- Select Fuel Type --</option>
+                            <option value="petrol" {% if fuel_type == 'petrol' %}selected{% endif %}>Petrol</option>
+                            <option value="diesel" {% if fuel_type == 'diesel' %}selected{% endif %}>Diesel</option>
+                            <option value="hybrid" {% if fuel_type == 'hybrid' %}selected{% endif %}>Hybrid</option>
+                            <option value="electric" {% if fuel_type == 'electric' %}selected{% endif %}>Electric</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing & Location Section -->
+            <div class="form-section">
+                <h3><i class="fas fa-euro-sign"></i> Pricing & Location</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="price" class="form-label">Price (€) <span style="color: red;">*</span></label>
+                        <input type="number" class="form-control" id="price" name="price" placeholder="e.g., 25000" min="0" step="0.01" value="{{ price }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location" class="form-label">Location <span style="color: red;">*</span></label>
+                        <input type="text" class="form-control" id="location" name="location" placeholder="e.g., Dublin, Ireland" value="{{ location }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description Section -->
+            <div class="form-section">
+                <h3><i class="fas fa-file-alt"></i> Description</h3>
+                
+                <div class="form-group">
+                    <label for="description" class="form-label">Car Description <span style="color: red;">*</span></label>
+                    <textarea class="form-control" id="description" name="description" rows="5" placeholder="Describe the condition, features, service history, and any other details about your car..." required>{{ description }}</textarea>
+                    <small style="color: #999;">Minimum 10 characters, be detailed about the car's condition</small>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="button-group">
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-check"></i> List Car
+                </button>
+                <a href="/seller/my-listings/" class="btn-cancel">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Image upload preview
+        const imageInput = document.getElementById('image');
+        const imageLabel = document.getElementById('imageLabel');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImg = document.getElementById('previewImg');
+
+        imageLabel.addEventListener('click', function() {
+            imageInput.click();
+        });
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    previewImg.src = event.target.result;
+                    imagePreview.style.display = 'block';
+                    imageLabel.style.borderColor = '#4CAF50';
+                    imageLabel.style.background = '#f1f8f4';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Drag and drop
+        imageLabel.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.background = '#e8f0ff';
+            this.style.borderColor = '#2e4fc5';
+        });
+
+        imageLabel.addEventListener('dragleave', function() {
+            this.style.background = '#f8f9fa';
+            this.style.borderColor = '#4169E1';
+        });
+
+        imageLabel.addEventListener('drop', function(e) {
+            e.preventDefault();
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                imageInput.files = files;
+                const event = new Event('change', { bubbles: true });
+                imageInput.dispatchEvent(event);
+            }
+        });
+    </script>
+</body>
+</html>

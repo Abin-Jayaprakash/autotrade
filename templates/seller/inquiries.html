@@ -1,0 +1,569 @@
+{% extends "seller/base.html" %}
+
+{% block title %}Inquiries - AutoTrade{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+    
+    .stat-box {
+        background: var(--card-bg);
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        border: 1px solid var(--border-color);
+    }
+    
+    .stat-box .number {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary-blue);
+    }
+    
+    .stat-box .label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-top: 5px;
+    }
+    
+    .inquiries-list {
+        background: var(--card-bg);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        border: 1px solid var(--border-color);
+    }
+    
+    .inquiry-item {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-color);
+        transition: all 0.3s;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    
+    .inquiry-item:last-child {
+        border-bottom: none;
+    }
+    
+    .inquiry-item:hover {
+        background: #f8f9fa;
+        padding-left: 20px;
+    }
+    
+    .inquiry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+    
+    .buyer-name {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+    
+    .inquiry-car {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 6px;
+    }
+    
+    .inquiry-time {
+        font-size: 0.8rem;
+        color: #999;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .status-pending {
+        background: #FFF3CD;
+        color: #664D03;
+    }
+    
+    .status-replied {
+        background: #D1ECF1;
+        color: #0C5460;
+    }
+    
+    .status-closed {
+        background: #F3E5F5;
+        color: #6A1B9A;
+    }
+    
+    /* Chat Modal */
+    .chat-modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .chat-modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .chat-modal-content {
+        background: var(--card-bg);
+        border-radius: 10px;
+        width: 90%;
+        max-width: 700px;
+        height: 80vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        animation: slideUp 0.3s;
+    }
+    
+    @keyframes slideUp {
+        from { transform: translateY(50px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .chat-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .chat-header h2 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+    
+    .chat-header-info {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+    
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--text-secondary);
+        transition: all 0.3s;
+    }
+    
+    .close-btn:hover {
+        color: var(--text-primary);
+        transform: scale(1.2);
+    }
+    
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .message {
+        display: flex;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .message.buyer {
+        justify-content: flex-start;
+    }
+    
+    .message.seller {
+        justify-content: flex-end;
+    }
+
+    /* Inner wrapper so bubble+time align nicely */
+    .message > div {
+        display: flex;
+        flex-direction: column;
+        max-width: 60%;
+    }
+    
+    .message.buyer > div {
+        align-items: flex-start;
+    }
+    
+    .message.seller > div {
+        align-items: flex-end;
+    }
+    
+    .message-bubble {
+        display: inline-block;
+        min-width: 70px;
+        padding: 12px 16px;
+        border-radius: 18px;
+        word-wrap: break-word;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        position: relative;
+    }
+    
+    .message.buyer .message-bubble {
+        background: #f0f0f0;
+        color: var(--text-primary);
+        border-bottom-left-radius: 4px;
+    }
+    
+    .message.seller .message-bubble {
+        background: var(--primary-blue);
+        color: white;
+        border-bottom-right-radius: 4px;
+    }
+    
+    .message-time {
+        font-size: 0.75rem;
+        color: #999;
+        margin-top: 4px;
+    }
+    
+    .message.buyer .message-time {
+        text-align: left;
+        padding-left: 4px;
+    }
+    
+    .message.seller .message-time {
+        text-align: right;
+        padding-right: 4px;
+    }
+    
+    .no-messages {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-secondary);
+    }
+    
+    .no-messages i {
+        font-size: 2rem;
+        color: #ddd;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .chat-input-area {
+        padding: 20px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        gap: 10px;
+    }
+    
+    .chat-input-area textarea {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 0.9rem;
+        resize: none;
+        max-height: 100px;
+        transition: all 0.3s;
+    }
+    
+    .chat-input-area textarea:focus {
+        outline: none;
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
+    }
+    
+    .send-btn {
+        background: var(--primary-blue);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .send-btn:hover {
+        background: var(--primary-hover);
+    }
+    
+    .send-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}
+
+{% block page_header %}
+    <h1><i class="fas fa-envelope"></i> Inquiries</h1>
+    <p>Manage buyer inquiries and chat</p>
+{% endblock %}
+
+{% block content %}
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-box">
+            <div class="number">{{ total_inquiries }}</div>
+            <div class="label">Total Inquiries</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ pending_inquiries }}</div>
+            <div class="label">Pending</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ replied_inquiries }}</div>
+            <div class="label">Replied</div>
+        </div>
+    </div>
+
+    <!-- Inquiries List -->
+    <div class="inquiries-list">
+        {% if inquiries %}
+            {% for inquiry in inquiries %}
+                <div class="inquiry-item" onclick="openChatModal({{ inquiry.id }}, '{{ inquiry.buyer.username }}', '{{ inquiry.car.brand }} {{ inquiry.car.model }}', '{{ inquiry.status }}')">
+                    <div class="inquiry-header">
+                        <div>
+                            <div class="buyer-name"><i class="fas fa-user-circle"></i> {{ inquiry.buyer.username }}</div>
+                            <div class="inquiry-car">About: {{ inquiry.car.brand }} {{ inquiry.car.model }}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="status-badge status-{{ inquiry.status }}">{{ inquiry.get_status_display }}</span>
+                        </div>
+                    </div>
+                    <div class="inquiry-time">
+                        <i class="fas fa-clock"></i> {{ inquiry.updated_at|date:"M d, H:i" }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 40px 20px;">
+                <i class="fas fa-inbox" style="font-size: 2rem; color: #ddd; display: block; margin-bottom: 10px;"></i>
+                <h3 style="color: var(--text-secondary);">No Inquiries Yet</h3>
+                <p style="color: #999;">When buyers inquire about your listings, they'll appear here</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chatModal" class="chat-modal">
+        <div class="chat-modal-content">
+            <div class="chat-header">
+                <div>
+                    <h2 id="chatBuyerName">Buyer Name</h2>
+                    <div class="chat-header-info" id="chatCarInfo">Car Info</div>
+                </div>
+                <button class="close-btn" onclick="closeChatModal()">&times;</button>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="no-messages">
+                    <i class="fas fa-comments"></i>
+                    <p>No messages yet. Start the conversation!</p>
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <textarea id="messageInput" placeholder="Type your message..." rows="2"></textarea>
+                <button class="send-btn" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentInquiryId = null;
+
+function openChatModal(inquiryId, buyerName, carInfo, status) {
+    currentInquiryId = inquiryId;
+    document.getElementById('chatBuyerName').textContent = buyerName;
+    document.getElementById('chatCarInfo').textContent = `About: ${carInfo} - ${status.toUpperCase()}`;
+    document.getElementById('chatModal').classList.add('show');
+    
+    // Load messages
+    loadMessages(inquiryId);
+}
+
+function closeChatModal() {
+    document.getElementById('chatModal').classList.remove('show');
+    currentInquiryId = null;
+}
+
+function loadMessages(inquiryId) {
+    // This will fetch messages from your API
+    fetch(`/seller/inquiries/${inquiryId}/messages/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayMessages(data.messages);
+            } else {
+                console.error('Error loading messages:', data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error loading messages:', error);
+            // Show error message
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.innerHTML = `
+                <div class="no-messages">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>Error loading messages. Please try again.</p>
+                </div>
+            `;
+        });
+}
+
+function displayMessages(messages) {
+    const messagesContainer = document.getElementById('chatMessages');
+    
+    if (!messages || messages.length === 0) {
+        messagesContainer.innerHTML = `
+            <div class="no-messages">
+                <i class="fas fa-comments"></i>
+                <p>No messages yet. Start the conversation!</p>
+            </div>
+        `;
+        return;
+    }
+    
+    messagesContainer.innerHTML = '';
+    messages.forEach(msg => {
+        const messageEl = document.createElement('div');
+        messageEl.className = `message ${msg.sender_type}`;
+        
+        const time = new Date(msg.created_at);
+        const timeString = time.toLocaleTimeString('en-US', { 
+            hour: '2-digit', 
+            minute: '2-digit',
+            hour12: true 
+        });
+        
+        messageEl.innerHTML = `
+            <div>
+                <div class="message-bubble">${escapeHtml(msg.content)}</div>
+                <div class="message-time">${timeString}</div>
+            </div>
+        `;
+        messagesContainer.appendChild(messageEl);
+    });
+    
+    // Scroll to bottom
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function sendMessage() {
+    const messageText = document.getElementById('messageInput').value.trim();
+    
+    if (!messageText || !currentInquiryId) return;
+    
+    // Disable send button during request
+    const sendBtn = document.querySelector('.send-btn');
+    sendBtn.disabled = true;
+    
+    fetch(`/seller/inquiries/${currentInquiryId}/send-message/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            content: messageText
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('messageInput').value = '';
+            loadMessages(currentInquiryId);
+        } else {
+            alert('Error sending message: ' + data.error);
+        }
+        sendBtn.disabled = false;
+    })
+    .catch(error => {
+        console.error('Error sending message:', error);
+        alert('Error sending message');
+        sendBtn.disabled = false;
+    });
+}
+
+function escapeHtml(text) {
+    const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    };
+    return text.replace(/[&<>"']/g, m => map[m]);
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Close modal when clicking outside
+document.addEventListener('click', function(event) {
+    const modal = document.getElementById('chatModal');
+    if (event.target === modal) {
+        closeChatModal();
+    }
+});
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeChatModal();
+    }
+});
+
+// Allow Enter key to send message (Shift+Enter for new line)
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+        const messageInput = document.getElementById('messageInput');
+        if (document.activeElement === messageInput && currentInquiryId) {
+            event.preventDefault();
+            sendMessage();
+        }
+    }
+});
+</script>
+{% endblock %}

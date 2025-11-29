@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inquiry Detail - AutoTrade</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    {% if request.user == inquiry.buyer %}
+        <a href="/inquiries/buyer/" class="btn btn-link">&larr; Back to My Inquiries</a>
+    {% else %}
+        <a href="/inquiries/seller/" class="btn btn-link">&larr; Back to Buyer Inquiries</a>
+    {% endif %}
+
+    <h3 class="mb-3">
+        Inquiry about {{ inquiry.car.year }} {{ inquiry.car.brand }} {{ inquiry.car.model }}
+    </h3>
+    <p><strong>Buyer:</strong> {{ inquiry.buyer.username }}</p>
+    <p><strong>Seller:</strong> {{ inquiry.seller.username }}</p>
+    <p><strong>Original Message:</strong><br>{{ inquiry.message }}</p>
+    <hr>
+
+    <h5>Replies</h5>
+    {% if replies %}
+        <ul class="list-group mb-3">
+            {% for reply in replies %}
+                <li class="list-group-item">
+                    <strong>{{ reply.seller.username }}</strong>
+                    <small class="text-muted"> - {{ reply.created_at|date:"M d, Y H:i" }}</small>
+                    <p class="mb-0">{{ reply.message }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No replies yet.</p>
+    {% endif %}
+
+    {% if request.user == inquiry.seller %}
+        <a href="/inquiries/{{ inquiry.id }}/reply/" class="btn btn-primary">Reply to Buyer</a>
+    {% endif %}
+</div>
+</body>
+</html>

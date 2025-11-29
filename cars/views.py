@@ -1,84 +1,78 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404, redirect
+from django.db import models
+from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from .models import Car, Dealer
-from inquiries.models import Inquiry
-from messaging.models import Message
+from .models import Car
 
-def dealer_dashboard(request):
-    """Dealer portal dashboard"""
-    try:
-        # Get statistics
-        total_listings = Car.objects.count()
-        active_listings = Car.objects.filter(status='available').count()
-        total_value = sum([car.price for car in Car.objects.filter(status='available')])
-        pending_inquiries = Inquiry.objects.filter(status='pending').count()
-        
-        # Get recent car listings
-        car_listings = Car.objects.all()[:10]
-        
-        # Get recent inquiries
-        inquiries = Inquiry.objects.all()[:10]
-        
-        context = {
-            'total_listings': total_listings,
-            'active_listings': active_listings,
-            'total_value': total_value,
-            'pending_inquiries': pending_inquiries,
-            'car_listings': car_listings,
-            'inquiries': inquiries,
-        }
-        return render(request, 'dealer/dashboard.html', context)
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
+def browse_cars(request):
+    """Browse all available cars"""
+    cars = Car.objects.all().order_by('-created_at')
+    
+    # Search functionality
+    search_query = request.GET.get('search', '').strip()
+    if search_query:
+        cars = cars.filter(
+            models.Q(brand__icontains=search_query) |
+            models.Q(model__icontains=search_query) |
+            models.Q(description__icontains=search_query)
+        )
+    
+    # Filter by price
+    min_price = request.GET.get('min_price')
+    max_price = request.GET.get('max_price')
+    
+    if min_price:
+        cars = cars.filter(price__gte=min_price)
+    if max_price:
+        cars = cars.filter(price__lte=max_price)
+    
+    context = {
+        'cars': cars,
+        'search_query': search_query,
+    }
+    return render(request, 'cars/browse.html', context)
 
-# Keep existing views for backward compatibility
-def dashboard(request):
-    return dealer_dashboard(request)
 
-def car_list(request):
-    """List all cars"""
-    try:
-        cars = Car.objects.all()
-        context = {'cars': cars, 'total': cars.count()}
-        return render(request, 'dashboard/cars/list.html', context)
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
+def car_detail(request, car_id):
+    """View car details"""
+    car = get_object_or_404(Car, id=car_id)
+    
+    # Check if user has saved this car
+    is_saved = False
+    if request.user.is_authenticated:
+        is_saved = request.user.saved_cars.filter(id=car_id).exists()
+    
+    context = {
+        'car': car,
+        'is_saved': is_saved,
+    }
+    return render(request, 'cars/detail.html', context)
 
-def car_detail(request, pk):
-    """Car detail view"""
-    try:
-        car = Car.objects.get(pk=pk)
-        inquiries = Inquiry.objects.filter(car=car)
-        context = {'car': car, 'inquiries': inquiries}
-        return render(request, 'dashboard/cars/detail.html', context)
-    except Car.DoesNotExist:
-        return JsonResponse({'error': 'Car not found'}, status=404)
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
 
-def inquiry_list(request):
-    """List all inquiries"""
-    try:
-        inquiries = Inquiry.objects.all()
-        context = {'inquiries': inquiries, 'total': inquiries.count()}
-        return render(request, 'dashboard/inquiries/list.html', context)
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
-
-def dealer_list(request):
-    """List all dealers"""
-    try:
-        dealers = Dealer.objects.all()
-        context = {'dealers': dealers, 'total': dealers.count()}
-        return render(request, 'dashboard/dealers/list.html', context)
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
-
-def message_list(request):
-    """List all messages"""
-    try:
-        messages_obj = Message.objects.all()
-        context = {'messages': messages_obj, 'unread_count': 0}
-        return render(request, 'dashboard/messages/list.html', context)
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
+@login_required(login_url='/')
+def toggle_save_car(request, car_id):
+    """Toggle save/unsave car via AJAX"""
+    car = get_object_or_404(Car, id=car_id)
+    user = request.user
+    
+    # Check if car is already saved
+    if user in car.saved_by.all():
+        car.saved_by.remove(user)
+        is_saved = False
+        message = "Removed from wishlist"
+    else:
+        car.saved_by.add(user)
+        is_saved = True
+        message = "Added to wishlist"
+    
+    # Return JSON response for AJAX
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({
+            'success': True,
+            'is_saved': is_saved,
+            'message': message,
+            'saved_count': user.saved_cars.count(),
+        })
+    
+    # Fallback to redirect
+    return redirect(request.META.get('HTTP_REFERER', '/cars/browse/'))

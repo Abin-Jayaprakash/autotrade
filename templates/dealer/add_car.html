@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Car - AutoTrade</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
+        }
+        
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4169E1 !important;
+        }
+        
+        .nav-link {
+            color: #333 !important;
+            margin: 0 10px;
+            font-weight: 500;
+            padding: 8px 16px !important;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover {
+            color: #4169E1 !important;
+            background: rgba(65, 105, 225, 0.1);
+            border-radius: 8px;
+        }
+        
+        .nav-link.active {
+            color: #4169E1 !important;
+        }
+        
+        .form-container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .form-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            display: block;
+        }
+        
+        .form-control, .form-select {
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 100%;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #4169E1;
+            box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.1);
+            outline: none;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .form-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Image Upload Styles */
+        .image-upload-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .image-upload-section:hover {
+            border-color: #4169E1;
+            background: rgba(65, 105, 225, 0.05);
+        }
+        
+        .image-upload-input {
+            display: none;
+        }
+        
+        .image-upload-label {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .image-upload-icon {
+            font-size: 3rem;
+            color: #4169E1;
+        }
+        
+        .image-upload-text {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .image-upload-hint {
+            font-size: 0.85rem;
+            color: #999;
+        }
+        
+        #imagePreview {
+            margin-top: 20px;
+        }
+        
+        #previewImg {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .preview-section {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .remove-image-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .remove-image-btn:hover {
+            background: #c82333;
+        }
+        
+        .form-section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4169E1;
+            color: #333;
+        }
+        
+        .btn-submit {
+            background: #4169E1;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-submit:hover {
+            background: #2e4fc5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(65, 105, 225, 0.3);
+        }
+        
+        .btn-cancel {
+            background: #f0f0f0;
+            color: #333;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .btn-cancel:hover {
+            background: #e0e0e0;
+            color: #333;
+            text-decoration: none;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .success-message {
+            color: #28a745;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        textarea.form-control {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-container {
+                margin: 20px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-car"></i> AutoTrade
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/browse/">Browse Cars</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dealerships/">Dealerships</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/dealer-portal/"><i class="fas fa-cog"></i> Dealer Portal</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="form-container">
+        <h1 class="form-title"><i class="fas fa-plus-circle"></i> Add New Car Listing</h1>
+        
+        <form id="carForm" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Basic Information Section -->
+            <div class="form-section-title">
+                <i class="fas fa-car"></i> Basic Information
+            </div>
+            
+            <!-- Brand and Model Row -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Brand <span style="color: #dc3545;">*</span></label>
+                    {{ form.make }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Model <span style="color: #dc3545;">*</span></label>
+                    {{ form.model }}
+                </div>
+            </div>
+            
+            <!-- Year and Color Row -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Year <span style="color: #dc3545;">*</span></label>
+                    {{ form.year }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Color <span style="color: #dc3545;">*</span></label>
+                    {{ form.color }}
+                </div>
+            </div>
+            
+            <!-- Pricing & Mileage Section -->
+            <div class="form-section-title">
+                <i class="fas fa-euro-sign"></i> Pricing & Mileage
+            </div>
+            
+            <!-- Price and Mileage Row -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Price (€) <span style="color: #dc3545;">*</span></label>
+                    {{ form.price }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mileage (km) <span style="color: #dc3545;">*</span></label>
+                    {{ form.mileage }}
+                </div>
+            </div>
+            
+            <!-- Vehicle Details Section -->
+            <div class="form-section-title">
+                <i class="fas fa-cogs"></i> Vehicle Details
+            </div>
+            
+            <!-- Transmission and Fuel Type Row -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Transmission <span style="color: #dc3545;">*</span></label>
+                    {{ form.transmission }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Fuel Type <span style="color: #dc3545;">*</span></label>
+                    {{ form.fuel_type }}
+                </div>
+            </div>
+            
+            <!-- Engine Size Row -->
+            <div class="form-group">
+                <label class="form-label">Engine Size (cc)</label>
+                {{ form.engine_size }}
+                <div class="form-text">Example: 1500cc, 2000cc, 3000cc</div>
+            </div>
+            
+            <!-- Location & Status Section -->
+            <div class="form-section-title">
+                <i class="fas fa-map-marker-alt"></i> Location & Status
+            </div>
+            
+            <!-- Location and Status Row -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Location <span style="color: #dc3545;">*</span></label>
+                    {{ form.location }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status <span style="color: #dc3545;">*</span></label>
+                    {{ form.status }}
+                </div>
+            </div>
+            
+            <!-- Car Image Section -->
+            <div class="form-section-title">
+                <i class="fas fa-image"></i> Car Image
+            </div>
+            
+            <div class="form-group">
+                <div class="image-upload-section">
+                    <label class="image-upload-label" for="id_image">
+                        <i class="fas fa-cloud-upload-alt image-upload-icon"></i>
+                        <div>
+                            <div class="image-upload-text">Click to upload or drag and drop</div>
+                            <div class="image-upload-hint">JPG, PNG (Max 5MB)</div>
+                        </div>
+                    </label>
+                    {{ form.image }}
+                </div>
+                
+                <!-- Image Preview -->
+                <div id="imagePreview" style="display: none;">
+                    <div class="preview-section">
+                        <img id="previewImg" src="" alt="Preview">
+                        <button type="button" class="remove-image-btn" onclick="removeImage()">
+                            <i class="fas fa-trash"></i> Remove Image
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Description Section -->
+            <div class="form-section-title">
+                <i class="fas fa-align-left"></i> Description
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Car Description</label>
+                {{ form.description }}
+                <div class="form-text">Add detailed information about the car condition, features, history, etc.</div>
+            </div>
+            
+            <!-- Submit & Cancel Buttons -->
+            <div style="margin-top: 40px;">
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-plus"></i> Add Car Listing
+                </button>
+                <a href="/dealer-portal/" class="btn-cancel">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Image upload and preview
+        const imageInput = document.getElementById('id_image');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImg = document.getElementById('previewImg');
+        
+        if (imageInput) {
+            // File input change
+            imageInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    // Validate file size (max 5MB)
+                    if (file.size > 5242880) {
+                        alert('File size exceeds 5MB. Please choose a smaller image.');
+                        this.value = '';
+                        imagePreview.style.display = 'none';
+                        return;
+                    }
+                    
+                    // Validate file type
+                    if (!file.type.startsWith('image/')) {
+                        alert('Please upload a valid image file (JPG, PNG, etc.)');
+                        this.value = '';
+                        imagePreview.style.display = 'none';
+                        return;
+                    }
+                    
+                    // Show preview
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        previewImg.src = event.target.result;
+                        imagePreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Drag and drop
+            const uploadSection = document.querySelector('.image-upload-section');
+            
+            uploadSection.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#4169E1';
+                this.style.background = 'rgba(65, 105, 225, 0.1)';
+            });
+            
+            uploadSection.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#ddd';
+                this.style.background = '#f8f9fa';
+            });
+            
+            uploadSection.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#ddd';
+                this.style.background = '#f8f9fa';
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    imageInput.files = files;
+                    // Trigger change event
+                    const event = new Event('change', { bubbles: true });
+                    imageInput.dispatchEvent(event);
+                }
+            });
+        }
+        
+        // Remove image function
+        function removeImage() {
+            imageInput.value = '';
+            imagePreview.style.display = 'none';
+        }
+        
+        // Form submission
+        document.getElementById('carForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validate required fields
+            const make = document.querySelector('input[name="make"]').value.trim();
+            const model = document.querySelector('input[name="model"]').value.trim();
+            const year = document.querySelector('input[name="year"]').value.trim();
+            const price = document.querySelector('input[name="price"]').value.trim();
+            
+            if (!make || !model || !year || !price) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const formData = new FormData(this);
+            
+            fetch('/cars/add/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    window.location.href = '/dealer-portal/';
+                } else {
+                    const errors = data.errors;
+                    let errorMsg = 'Please fix the following errors:\n\n';
+                    for (let field in errors) {
+                        errorMsg += `${field}: ${errors[field][0].message}\n`;
+                    }
+                    alert(errorMsg);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while submitting the form');
+            });
+        });
+    </script>
+</body>
+</html>

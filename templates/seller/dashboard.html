@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Dashboard - AutoTrade</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #4169E1;
+            --primary-hover: #2e4fc5;
+            --light-bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+        }
+        
+        body {
+            background: var(--light-bg);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin-left: 250px;
+            transition: margin-left 0.3s;
+            color: var(--text-primary);
+        }
+        
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: var(--card-bg);
+            box-shadow: 2px 0 8px rgba(0,0,0,0.08);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+        
+        .sidebar-brand {
+            margin-left: 20px;
+            margin-bottom: 25px;
+            color: var(--primary-blue);
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            padding: 0 10px;
+            flex: 1;
+        }
+        
+        .menu-item {
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 11px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            text-decoration: none;
+        }
+        
+        .menu-item:hover {
+            background: rgba(65, 105, 225, 0.08);
+            color: var(--primary-blue);
+        }
+        
+        .menu-item.active {
+            background: rgba(65, 105, 225, 0.12);
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+        
+        .menu-item i {
+            width: 18px;
+            text-align: center;
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 0;
+            margin-bottom: 30px;
+        }
+        
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .page-header p {
+            font-size: 0.95rem;
+            margin: 0;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 6px;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        
+        .view-button {
+            margin-top: 12px;
+        }
+        
+        .view-button a {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            display: inline-block;
+            text-decoration: none;
+        }
+        
+        .view-button a:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(65, 105, 225, 0.3);
+        }
+        
+        .container-lg {
+            padding: 0 20px;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                margin-left: 0;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: 15px 20px;
+            }
+            
+            .sidebar-brand {
+                margin: 0;
+                margin-bottom: 0;
+            }
+            
+            .sidebar-menu {
+                flex-direction: row;
+                gap: 10px;
+                padding: 0;
+                margin-left: auto;
+            }
+            
+            .menu-item {
+                margin-bottom: 0;
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+            
+            .page-header {
+                padding: 20px 0;
+            }
+            
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+            
+            .stat-card {
+                padding: 18px;
+            }
+            
+            .stat-number {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Left Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-car"></i> AutoTrade
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="/seller/dashboard/" class="menu-item active">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            
+            <a href="/seller/my-listings/" class="menu-item">
+                <i class="fas fa-list"></i> My Listings
+            </a>
+            
+            <!-- Inquiries Link -->
+            <a href="/seller/inquiries/" class="menu-item">
+                <i class="fas fa-envelope"></i> Inquiries
+            </a>
+            
+            <a href="/logout/" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container-lg">
+            <h1><i class="fas fa-chart-line"></i> Seller Dashboard</h1>
+            <p>Welcome, <strong>{{ user.username }}</strong>! Manage your car listings here.</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container-lg">
+        <!-- Stats Section -->
+        <div class="stats-grid">
+            <!-- Total Listings Card -->
+            <div class="stat-card">
+                <div class="stat-icon" style="color: var(--primary-blue);">
+                    <i class="fas fa-car"></i>
+                </div>
+                <div class="stat-number">{{ total_listings }}</div>
+                <div class="stat-label">Total Listings</div>
+            </div>
+
+            <!-- Active Listings Card -->
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #4CAF50;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-number">{{ active_listings }}</div>
+                <div class="stat-label">Active Listings</div>
+            </div>
+
+            <!-- Total Inquiries Card -->
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #FF9800;">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="stat-number">{{ inquiries_count }}</div>
+                <div class="stat-label">Total Inquiries</div>
+                <div class="view-button">
+                    <a href="/seller/inquiries/">View</a>
+                </div>
+            </div>
+
+            <!-- Total Views Card -->
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #2196F3;">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <div class="stat-number">{{ total_views }}</div>
+                <div class="stat-label">Total Views</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
